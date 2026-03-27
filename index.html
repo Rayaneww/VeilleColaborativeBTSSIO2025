@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veille Tech — BTS SIO 2025</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #04040e;
+      --card-bg: rgba(8, 8, 28, 0.88);
+      --border: rgba(255,255,255,0.07);
+      --cyan: #00d4ff;
+      --violet: #7c3aed;
+      --text: #e2e8f0;
+      --muted: #556070;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Atmospheric background ── */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-layer::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 5% 0%, rgba(124,58,237,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 95% 90%, rgba(0,212,255,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(124,58,237,0.04) 0%, transparent 70%);
+    }
+    .bg-layer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 5.5rem 2rem 3.5rem;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      opacity: 0;
+      animation: rise 0.7s 0.05s ease forwards;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 9vw, 7rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin-top: 0.6rem;
+      background: linear-gradient(140deg, #ffffff 0%, #a5f3ff 40%, #a78bfa 75%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      animation: rise 0.7s 0.15s ease forwards;
+    }
+
+    .subtitle {
+      margin-top: 1.2rem;
+      font-size: 1.05rem;
+      color: var(--muted);
+      font-weight: 300;
+      letter-spacing: 0.01em;
+      opacity: 0;
+      animation: rise 0.7s 0.25s ease forwards;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-top: 2rem;
+      padding: 0.55rem 1.4rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 100px;
+      opacity: 0;
+      animation: rise 0.7s 0.35s ease forwards;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: blink 2.2s ease-in-out infinite;
+    }
+    .stat-pill span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+    #count { color: var(--cyan); }
+
+    /* ── Controls ── */
+    .controls {
+      position: relative;
+      z-index: 10;
+      max-width: 1440px;
+      margin: 0 auto 1.5rem;
+      padding: 0 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 420px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      width: 16px;
+      height: 16px;
+    }
+    #search {
+      width: 100%;
+      padding: 0.78rem 1rem 0.78rem 2.6rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    #search::placeholder { color: var(--muted); }
+    #search:focus {
+      border-color: rgba(0,212,255,0.35);
+      background: rgba(0,212,255,0.04);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.07);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 28px;
+      background: var(--border);
+    }
+
+    #class-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .filter-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .fbtn {
+      padding: 0.38rem 0.95rem;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .fbtn:hover { border-color: rgba(0,212,255,0.25); color: var(--text); }
+    .fbtn.on {
+      background: rgba(0,212,255,0.1);
+      border-color: rgba(0,212,255,0.45);
+      color: var(--cyan);
+    }
+
+    /* ── Result count ── */
+    #result-info {
+      position: relative;
+      z-index: 10;
+      max-width: 1440px;
+      margin: 0 auto 1rem;
+      padding: 0 2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      position: relative;
+      z-index: 10;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 2rem 5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 1.4rem;
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      opacity: 0;
+      animation: cardIn 0.45s ease forwards;
+    }
+    /* Colored top line */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--stripe);
+      opacity: 0.75;
+      transition: opacity 0.25s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,212,255,0.14);
+      border-color: rgba(0,212,255,0.18);
+    }
+    .card:hover::before { opacity: 1; }
+
+    /* subtle inner glow on hover */
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,212,255,0.05) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .card:hover::after { opacity: 1; }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      background: var(--av-bg);
+      color: var(--av-col);
+      border: 1px solid var(--av-bd);
+    }
+
+    .meta { flex: 1; min-width: 0; }
+
+    .name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .class-tag {
+      display: inline-block;
+      margin-top: 0.25rem;
+      padding: 0.12rem 0.55rem;
+      border-radius: 100px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .subject-block { flex: 1; }
+
+    .field-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .subject-text {
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .cx-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .cx-badge {
+      display: inline-block;
+      padding: 0.18rem 0.65rem;
+      border-radius: 100px;
+      font-size: 0.73rem;
+      font-weight: 500;
+    }
+    .cx1 { background: rgba(16,185,129,0.14); color: #4ade80; border: 1px solid rgba(16,185,129,0.3); }
+    .cx2 { background: rgba(16,185,129,0.1);  color: #86efac; border: 1px solid rgba(16,185,129,0.22); }
+    .cx3 { background: rgba(234,179,8,0.14);  color: #facc15; border: 1px solid rgba(234,179,8,0.3); }
+    .cx4 { background: rgba(249,115,22,0.14); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+    .cx5 { background: rgba(239,68,68,0.14);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+    .card-foot {
+      margin-top: auto;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .go-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+      padding: 0.68rem 1rem;
+      border-radius: 9px;
+      text-decoration: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .go-btn.active {
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.22);
+      color: var(--cyan);
+    }
+    .go-btn.active:hover {
+      background: rgba(0,212,255,0.15);
+      border-color: rgba(0,212,255,0.45);
+      box-shadow: 0 0 22px rgba(0,212,255,0.18);
+      transform: translateY(-1px);
+    }
+    .go-btn.active:hover .arrow { transform: translateX(4px); }
+    .go-btn.inactive {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      color: var(--muted);
+      cursor: default;
+      pointer-events: none;
+    }
+    .arrow { transition: transform 0.2s; display: inline-block; }
+
+    /* ── Skeleton loader ── */
+    #loading {
+      position: relative;
+      z-index: 10;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 2rem 5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 1.4rem;
+    }
+    .skel-card {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      height: 228px;
+    }
+    .skel {
+      border-radius: 7px;
+      background: linear-gradient(90deg,
+        rgba(255,255,255,0.04) 25%,
+        rgba(255,255,255,0.09) 50%,
+        rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s ease-in-out infinite;
+    }
+
+    /* ── Empty state ── */
+    #empty {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 5rem 2rem;
+      display: none;
+    }
+    .empty-glyph {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.5rem;
+      color: var(--muted);
+      opacity: 0.25;
+      margin-bottom: 1.2rem;
+    }
+    #empty h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    #empty p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      opacity: 0.55;
+    }
+
+    /* ── Error state ── */
+    #error-box {
+      position: relative;
+      z-index: 10;
+      max-width: 520px;
+      margin: 2.5rem auto;
+      padding: 2rem 2rem;
+      background: rgba(239,68,68,0.06);
+      border: 1px solid rgba(239,68,68,0.22);
+      border-radius: 14px;
+      text-align: center;
+      display: none;
+    }
+    #error-box .err-icon { font-size: 2rem; margin-bottom: 0.85rem; }
+    #error-box strong { display: block; color: #f87171; margin-bottom: 0.5rem; font-size: 1rem; }
+    #error-box p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── Animations ── */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(22px) scale(0.975); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.35; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      header { padding: 3.5rem 1.2rem 2.5rem; }
+      .controls, #result-info, .grid, #loading { padding-left: 1.2rem; padding-right: 1.2rem; }
+      .grid, #loading { grid-template-columns: 1fr; }
+      .divider-v { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-layer"></div>
+
+  <header>
+    <p class="eyebrow">// BTS SIO 2025 — Veille collaborative</p>
+    <h1>Veille<br>Tech</h1>
+    <p class="subtitle">Les veilles technologiques de toute la promotion</p>
+    <div class="stat-pill">
+      <span class="pulse-dot"></span>
+      <span><span id="count">—</span> étudiants</span>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input id="search" type="text" placeholder="Nom, prénom ou sujet…" autocomplete="off">
+    </div>
+    <div class="divider-v"></div>
+    <div id="class-filters">
+      <span class="filter-label">Classe&nbsp;</span>
+      <button class="fbtn on" data-cls="all">Toutes</button>
+    </div>
+  </div>
+
+  <p id="result-info"></p>
+
+  <!-- Loading skeletons -->
+  <div id="loading"></div>
+
+  <!-- Cards -->
+  <div class="grid" id="grid" style="display:none;"></div>
+
+  <!-- Empty -->
+  <div id="empty">
+    <div class="empty-glyph">∅</div>
+    <h2>Aucun résultat</h2>
+    <p>Modifiez votre recherche ou réinitialisez les filtres.</p>
+  </div>
+
+  <!-- Error -->
+  <div id="error-box">
+    <div class="err-icon">⚠</div>
+    <strong>Impossible de charger les données</strong>
+    <p id="err-msg"></p>
+  </div>
+
+  <script>
+    /* ─── Config ──────────────────────────────────────── */
+    const SHEET_ID = '10X2pSvn0v_7TwFWje1MVUzwddYxq2ExYlfwDZ_yLYJI';
+    const GID      = '1760712566'; // onglet "Réponses au formulaire 1"
+    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`;
+    const CSV_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`;
+    const PROXIES  = [
+      u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      u => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+    ];
+
+    /* Column indices (0-based, after the header row) */
+    const C = { TS:0, NOM:1, PRENOM:2, CLASSE:3, MAIL:4, SUJET:5, LIEN:6, FICHIER:7, CX:8, AUTRE:9 };
+
+    /* Class → colour palette */
+    const PALETTES = [
+      { bg:'rgba(124,58,237,0.22)',  col:'#c4b5fd', bd:'rgba(124,58,237,0.45)', stripe:'linear-gradient(90deg,#7c3aed,#a855f7)' },
+      { bg:'rgba(0,212,255,0.18)',   col:'#7dd3fc', bd:'rgba(0,212,255,0.45)',  stripe:'linear-gradient(90deg,#00d4ff,#0284c7)' },
+      { bg:'rgba(244,114,182,0.2)',  col:'#f9a8d4', bd:'rgba(244,114,182,0.45)',stripe:'linear-gradient(90deg,#f472b6,#db2777)' },
+      { bg:'rgba(16,185,129,0.2)',   col:'#6ee7b7', bd:'rgba(16,185,129,0.45)', stripe:'linear-gradient(90deg,#10b981,#059669)' },
+      { bg:'rgba(245,158,11,0.2)',   col:'#fcd34d', bd:'rgba(245,158,11,0.45)', stripe:'linear-gradient(90deg,#f59e0b,#d97706)' },
+      { bg:'rgba(239,68,68,0.18)',   col:'#fca5a5', bd:'rgba(239,68,68,0.4)',   stripe:'linear-gradient(90deg,#ef4444,#b91c1c)' },
+    ];
+    const palMap = {};
+    let palIdx = 0;
+    function pal(cls) {
+      if (!palMap[cls]) palMap[cls] = PALETTES[palIdx++ % PALETTES.length];
+      return palMap[cls];
+    }
+
+    /* ─── CSV parser ──────────────────────────────────── */
+    function parseCSV(raw) {
+      const rows = [];
+      let row = [], field = '', inQ = false;
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw[i], n = raw[i+1];
+        if (inQ) {
+          if (c === '"' && n === '"') { field += '"'; i++; }
+          else if (c === '"') inQ = false;
+          else field += c;
+        } else {
+          if (c === '"') inQ = true;
+          else if (c === ',') { row.push(field); field = ''; }
+          else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+          else if (c !== '\r') field += c;
+        }
+      }
+      if (field || row.length) { row.push(field); rows.push(row); }
+      return rows;
+    }
+
+    /* ─── Complexity ──────────────────────────────────── */
+    function cx(val) {
+      if (!val || !val.trim()) return null;
+      const v = val.trim();
+      const n = parseInt(v);
+      if (!isNaN(n) && n >= 1 && n <= 5) {
+        return { label: ['Très facile','Facile','Moyen','Difficile','Expert'][n-1], cls: 'cx'+n };
+      }
+      const lo = v.toLowerCase();
+      if (/débutant|très facile|facile/.test(lo))   return { label: v.length < 22 ? v : 'Facile',       cls: 'cx1' };
+      if (/intermédiaire|moyen/.test(lo))            return { label: v.length < 22 ? v : 'Intermédiaire',cls: 'cx3' };
+      if (/avancé|difficile/.test(lo))               return { label: v.length < 22 ? v : 'Avancé',       cls: 'cx4' };
+      if (/expert|très difficile/.test(lo))          return { label: v.length < 22 ? v : 'Expert',       cls: 'cx5' };
+      return { label: v.length > 20 ? v.slice(0,19)+'…' : v, cls: 'cx3' };
+    }
+
+    function esc(s) {
+      return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    /* ─── Create card ─────────────────────────────────── */
+    function makeCard(s, delay) {
+      const p = pal(s.classe);
+      const initials = ((s.prenom[0]||'')+(s.nom[0]||'')).toUpperCase() || '??';
+      const cxInfo = cx(s.complexite);
+      const hasLink = /^https?:\/\//i.test((s.lien||'').trim());
+
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.style.animationDelay = delay + 'ms';
+      el.style.setProperty('--stripe', p.stripe);
+
+      el.innerHTML = `
+        <div class="card-top">
+          <div class="avatar" style="--av-bg:${p.bg};--av-col:${p.col};--av-bd:${p.bd}">${initials}</div>
+          <div class="meta">
+            <div class="name">${esc(s.prenom)} ${esc(s.nom)}</div>
+            ${s.classe ? `<span class="class-tag">${esc(s.classe)}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="subject-block">
+          <div class="field-label">Sujet de veille</div>
+          <div class="subject-text">${esc(s.sujet || 'Non renseigné')}</div>
+        </div>
+
+        ${cxInfo ? `
+        <div class="cx-row">
+          <span class="field-label" style="margin:0">Niveau</span>
+          <span class="cx-badge ${cxInfo.cls}">${esc(cxInfo.label)}</span>
+        </div>` : ''}
+
+        <div class="card-foot">
+          ${hasLink
+            ? `<a class="go-btn active" href="${esc(s.lien.trim())}" target="_blank" rel="noopener noreferrer">
+                 Voir la veille <span class="arrow">→</span>
+               </a>`
+            : `<span class="go-btn inactive">Lien non disponible</span>`
+          }
+        </div>
+      `;
+      return el;
+    }
+
+    /* ─── State ───────────────────────────────────────── */
+    let students = [];
+    let activeClass = 'all';
+    let query = '';
+
+    function render() {
+      const grid  = document.getElementById('grid');
+      const empty = document.getElementById('empty');
+      const info  = document.getElementById('result-info');
+
+      const visible = students.filter(s => {
+        const okClass = activeClass === 'all' || s.classe === activeClass;
+        const q = query.toLowerCase();
+        const okSearch = !q ||
+          s.nom.toLowerCase().includes(q) ||
+          s.prenom.toLowerCase().includes(q) ||
+          s.sujet.toLowerCase().includes(q);
+        return okClass && okSearch;
+      });
+
+      grid.innerHTML = '';
+
+      if (!visible.length) {
+        empty.style.display = 'block';
+        grid.style.display  = 'none';
+        info.textContent = '';
+        return;
+      }
+
+      empty.style.display = 'none';
+      grid.style.display  = 'grid';
+      visible.forEach((s, i) => grid.appendChild(makeCard(s, i * 45)));
+      info.textContent = `${visible.length} résultat${visible.length > 1 ? 's' : ''}${activeClass !== 'all' ? ' · '+activeClass : ''}`;
+    }
+
+    function buildFilters(classes) {
+      const wrap = document.getElementById('class-filters');
+      [...classes].sort().forEach(cls => {
+        const b = document.createElement('button');
+        b.className = 'fbtn';
+        b.dataset.cls = cls;
+        b.textContent = cls;
+        wrap.appendChild(b);
+      });
+      wrap.addEventListener('click', e => {
+        if (!e.target.matches('.fbtn')) return;
+        wrap.querySelectorAll('.fbtn').forEach(b => b.classList.remove('on'));
+        e.target.classList.add('on');
+        activeClass = e.target.dataset.cls;
+        render();
+      });
+    }
+
+    /* ─── Skeleton ────────────────────────────────────── */
+    function showSkeletons(n) {
+      const wrap = document.getElementById('loading');
+      for (let i = 0; i < n; i++) {
+        wrap.innerHTML += `
+          <div class="skel-card">
+            <div style="display:flex;gap:.85rem;align-items:flex-start">
+              <div class="skel" style="width:46px;height:46px;border-radius:12px;flex-shrink:0"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;padding-top:4px">
+                <div class="skel" style="height:15px;width:65%"></div>
+                <div class="skel" style="height:11px;width:38%"></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px">
+              <div class="skel" style="height:10px;width:30%"></div>
+              <div class="skel" style="height:13px;width:100%"></div>
+              <div class="skel" style="height:13px;width:82%"></div>
+            </div>
+            <div class="skel" style="height:38px;width:100%;margin-top:auto;border-radius:9px"></div>
+          </div>`;
+      }
+    }
+
+    /* ─── JSONP loader (bypasses CORS even from file://) ── */
+    function loadViaJSONP() {
+      return new Promise((resolve, reject) => {
+        const cb = '__gviz_' + Date.now();
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup(); reject(new Error('JSONP timeout'));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cb];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cb] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => { cleanup(); reject(new Error('Script error')); };
+        // tqx=out:json avec callback — fonctionne sans CORS depuis file://
+        script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=responseHandler:${cb}&gid=${GID}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    /* Convertit la réponse gviz JSON → tableau d'étudiants */
+    function parseGvizJSON(data) {
+      const table = data && data.table;
+      if (!table || !table.rows) return [];
+      return table.rows
+        .map(row => {
+          const get = i => (row.c && row.c[i] && row.c[i].v != null) ? String(row.c[i].v) : '';
+          return {
+            nom:       get(C.NOM).trim(),
+            prenom:    get(C.PRENOM).trim(),
+            classe:    get(C.CLASSE).trim(),
+            sujet:     get(C.SUJET).trim(),
+            lien:      get(C.LIEN).trim(),
+            complexite:get(C.CX).trim(),
+          };
+        })
+        .filter(s => s.nom || s.prenom);
+    }
+
+    /* ─── Fetch fallback (pour GitHub Pages / serveur HTTP) */
+    function fetchCSV(url) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Timeout')), 9000);
+        fetch(url)
+          .then(r => { clearTimeout(timer); return r.ok ? r.text() : Promise.reject('HTTP ' + r.status); })
+          .then(t => {
+            if (t.trim().startsWith('<!')) reject(new Error('HTML reçu'));
+            else resolve(t);
+          })
+          .catch(e => { clearTimeout(timer); reject(e); });
+      });
+    }
+
+    /* ─── Load ────────────────────────────────────────── */
+    async function load() {
+      showSkeletons(8);
+
+      let parsed = null;
+
+      // 1. JSONP — marche depuis file:// et GitHub Pages sans CORS
+      try {
+        const data = await loadViaJSONP();
+        parsed = parseGvizJSON(data);
+      } catch (_) {
+        // 2. Fetch direct (GitHub Pages / serveur HTTP)
+        const fallbacks = [GVIZ_URL, ...PROXIES.map(fn => fn(GVIZ_URL))];
+        for (const url of fallbacks) {
+          try {
+            const text = await fetchCSV(url);
+            const rows = parseCSV(text);
+            parsed = rows.slice(1)
+              .filter(r => r.some(f => f.trim()))
+              .map(r => ({
+                nom:       (r[C.NOM]    || '').trim(),
+                prenom:    (r[C.PRENOM] || '').trim(),
+                classe:    (r[C.CLASSE] || '').trim(),
+                sujet:     (r[C.SUJET]  || '').trim(),
+                lien:      (r[C.LIEN]   || '').trim(),
+                complexite:(r[C.CX]     || '').trim(),
+              }))
+              .filter(s => s.nom || s.prenom);
+            break;
+          } catch (_) {}
+        }
+      }
+
+      if (!parsed || !parsed.length) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error-box').style.display = 'block';
+        document.getElementById('err-msg').textContent =
+          'Impossible de charger les données. Vérifiez que le Google Sheet est bien public : Partager → "Tout le monde avec le lien" → Lecteur.';
+        return;
+      }
+
+      students = parsed;
+      const classes = new Set(students.map(s => s.classe).filter(Boolean));
+
+      document.getElementById('count').textContent = students.length;
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('grid').style.display = 'grid';
+
+      if (classes.size) buildFilters(classes);
+      render();
+    }
+
+    /* ─── Events ──────────────────────────────────────── */
+    document.getElementById('search').addEventListener('input', e => {
+      query = e.target.value;
+      render();
+    });
+
+    load();
+  </script>
+</body>
+</html>
